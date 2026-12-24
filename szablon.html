@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Moje oferty pracy</title>
+<style>
+:root{--tlo:#f3f6f7;--karta:#fff;--tekst:#142a33;--cichy:#556b74;--linia:#d3dee2;--akcent:#0b6377;--naakc:#fff;--nowe:#ffd166}
+@media(prefers-color-scheme:dark){:root{--tlo:#0e1a1f;--karta:#16262d;--tekst:#e6f0f3;--cichy:#9db3bc;--linia:#2b4049;--akcent:#6cc5da;--naakc:#08222a}}
+*{box-sizing:border-box}body{margin:0;background:var(--tlo);color:var(--tekst);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:28px 16px 60px}h1{font-size:28px;line-height:1.2;margin:0 0 4px}
+.info{color:var(--cichy);font-size:14px;margin:0 0 18px}.uwaga{border:1px solid var(--nowe);border-radius:8px;padding:10px 12px;margin:0 0 16px}
+.filtry{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button,input{font:inherit;color:inherit;border:1px solid var(--linia);background:var(--karta);border-radius:8px;padding:8px 12px;min-height:42px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--akcent);color:var(--naakc);border-color:var(--akcent)}
+input{width:100%;margin-bottom:16px}:focus-visible{outline:3px solid var(--akcent);outline-offset:2px}
+article{background:var(--karta);border:1px solid var(--linia);border-radius:12px;padding:16px;margin-bottom:12px}
+h2{font-size:18px;line-height:1.3;margin:0 0 4px;overflow-wrap:anywhere}h2 a{color:var(--akcent)}
+.nowa{background:var(--nowe);color:#332600;border-radius:5px;padding:1px 7px;font-size:13px;margin-right:8px}
+.meta{color:var(--cichy);font-size:14px;margin:0}.opis{margin:8px 0;overflow-wrap:anywhere}
+.akcje{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.zr{display:inline-flex;align-items:center;justify-content:center;min-width:120px;min-height:28px;margin-left:auto;color:var(--cichy);font-size:14px}
+</style></head><body><main>
+<h1>Moje oferty pracy</h1><p class="info" id="info"></p><div id="uwagi"></div>
+<div class="filtry" id="filtry"></div>
+<input id="szukaj" type="search" placeholder="Szukaj w ofertach" aria-label="Szukaj w ofertach">
+<div id="lista"></div></main>
+<script>
+const D=/*DANE*/null, KL="robot-ofert";
+let S={};try{S=JSON.parse(localStorage.getItem(KL))||{}}catch(e){}
+const $=i=>document.getElementById(i), el=(t,k,x)=>{const e=document.createElement(t);if(k)e.className=k;if(x)e.textContent=x;return e};
+const W=[["nowe","Do sprawdzenia"],["wyslane","Wysłane"],["rozmowa","Rozmowa"],["odrzucone","Odrzucone"]];
+let widok="nowe";
+const czas=new Date(D.czas), dzis=D.czas.slice(0,10);
+$("info").textContent="Ostatnie szukanie: "+czas.toLocaleString("pl-PL",{dateStyle:"long",timeStyle:"short"});
+function uwaga(t){$("uwagi").append(el("p","uwaga",t))}
+if(D.demo)uwaga("To podgląd z wymyślonymi ofertami. Prawdziwe pojawią się po pierwszym uruchomieniu robota.");
+else if(Date.now()-czas>3*864e5)uwaga("Robot nie działał od ponad 3 dni. Zajrzyj do zakładki Actions na GitHubie.");
+D.raport.filter(r=>r.blad).forEach(r=>uwaga(r.zrodlo+": "+r.blad));
+// oznaczone oferty zostają, nawet gdy znikną z serwisu
+function wszystkie(){const m=new Map(D.oferty.map(o=>[o.id,o]));for(const i in S)if(!m.has(i))m.set(i,S[i].oferta);return [...m.values()]}
+const stan=o=>S[o.id]?S[o.id].stan:"nowe";
+function ustaw(o,s){if(s==="nowe")delete S[o.id];else S[o.id]={stan:s,oferta:o};
+ try{localStorage.setItem(KL,JSON.stringify(S))}catch(e){}rysuj()}
+function rysuj(){
+ const w=wszystkie(),q=$("szukaj").value.toLowerCase();
+ $("filtry").replaceChildren(...W.map(([k,n])=>{const b=el("button","",n+" ("+w.filter(o=>stan(o)===k).length+")");
+  b.setAttribute("aria-pressed",k===widok);b.onclick=()=>{widok=k;rysuj()};return b}));
+ const l=w.filter(o=>stan(o)===widok&&(o.tytul+" "+o.firma+" "+o.opis).toLowerCase().includes(q));
+ $("lista").replaceChildren(...l.map(o=>{
+  const a=el("article"),h=el("h2"),x=el("a","",o.tytul);x.href=o.link;x.target="_blank";x.rel="noopener noreferrer";
+  if(o.pierwszy_raz===dzis&&widok==="nowe")h.append(el("span","nowa","Nowa"));h.append(x);
+  a.append(h,el("p","meta",[o.firma,o.miejsce,o.placa,o.data].filter(Boolean).join(", ")),el("p","opis",o.opis));
+  if(o.trafienia.length)a.append(el("p","meta","Pasuje: "+o.trafienia.join(", ")+" ("+o.punkty+" pkt)"));
+  const k=el("div","akcje");W.filter(([s])=>s!==widok).forEach(([s,n])=>{const b=el("button","",s==="nowe"?"Przywróć":n);b.onclick=()=>ustaw(o,s);k.append(b)});
+  const z=el("a","zr",o.zrodlo);z.href=o.zrodlo==="Adzuna"?"https://www.adzuna.pl":"https://pl.jooble.org";z.target="_blank";z.rel="noopener noreferrer";
+  k.append(z);a.append(k);return a}));
+ if(!l.length)$("lista").append(el("p","info",q?"Nic nie pasuje do wyszukiwania.":"Pusto. Robot dopisze oferty przy kolejnym szukaniu."));
+}
+$("szukaj").oninput=rysuj;rysuj();
+</script></body></html>

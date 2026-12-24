@@ -1,0 +1,35 @@
+{
+  "miasto": "Szczecin",
+  "promien_km": 16,
+  "minimalna_stawka_za_godzine": 0,
+  "ile_dni_wstecz": 14,
+  "minimalna_liczba_punktow": 0,
+  "profile": [
+    {
+      "nazwa": "Praca w Szczecinie",
+      "wlaczony": true,
+      "zdalnie": false,
+      "zapytania": ["student", "umowa zlecenie", "praca dodatkowa", "weekend", "staż"]
+    },
+    {
+      "nazwa": "Zlecenia zdalne",
+      "wlaczony": false,
+      "zdalnie": true,
+      "zapytania": ["zlecenie zdalne", "freelance", "montaż wideo zdalnie", "copywriter zdalnie"]
+    }
+  ],
+  "punkty_za_slowa": {
+    "student": 3,
+    "zlecenie": 2,
+    "weekend": 2,
+    "elastyczn": 2,
+    "dorywcz": 2,
+    "dodatkow": 1,
+    "bez doświadczenia": 2,
+    "staż": 1,
+    "część etatu": 2,
+    "zdaln": 1
+  },
+  "odrzuc_gdy_w_tytule": ["kierownik", "dyrektor", "senior", "lekarz", "główny księgow", "kierowca c+e"],
+  "odrzuc_gdy_gdziekolwiek": ["wpłata własna", "mlm"]
+}
